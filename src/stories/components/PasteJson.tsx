@@ -6,6 +6,7 @@ import {
   findRoute,
   findSchematicRoute,
   movePointsOutsideObstacles,
+  shrinkObstacles,
 } from "../../lib"
 
 const defaultJson = {
@@ -50,7 +51,10 @@ export const PasteJson = ({ initialJson }: { initialJson?: any }) => {
   const [viewBoxText, setViewBoxText] = useState(
     [viewBox.x, viewBox.y, viewBox.w, viewBox.h].join(",")
   )
-  const [options, setOptions] = useState({ movePointsOutsideObstacles: false })
+  const [options, setOptions] = useState({
+    movePointsOutsideObstacles: false,
+    shrinkObstacles: false,
+  })
 
   const Board = () => {
     let paths = []
@@ -65,6 +69,10 @@ export const PasteJson = ({ initialJson }: { initialJson?: any }) => {
       ...inputJson,
       points,
       pointsToConnect: points,
+    }
+
+    if (options.shrinkObstacles) {
+      scenario = shrinkObstacles(scenario)
     }
 
     if (options.movePointsOutsideObstacles) {
@@ -175,6 +183,18 @@ export const PasteJson = ({ initialJson }: { initialJson?: any }) => {
             }}
           />{" "}
           move points outside obstacles
+          <br />
+          <input
+            type="checkbox"
+            checked={options.shrinkObstacles}
+            onChange={(e) => {
+              setOptions({
+                ...options,
+                shrinkObstacles: e.target.checked,
+              })
+            }}
+          />{" "}
+          shrink obstacles
           <br />
           <br />
           <div>
